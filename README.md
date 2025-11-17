@@ -39,3 +39,4 @@ python serve.py
 go to localhost
 
 press run solver to regenerate random mazes
+

@@ -1,4 +1,5 @@
 import json
+import os
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -30,11 +31,18 @@ class MazeHandler(SimpleHTTPRequestHandler):
             self.send_error(404, "Not found")
 
 
-def run_server(port=8000):
+def run_server(port=None, serve_forever=True):
     run_and_export()
+    if port is None:
+        port = int(os.getenv("PORT", "8000"))
     server = ThreadingHTTPServer(("0.0.0.0", port), MazeHandler)
     print(f"Serving maze UI on http://localhost:{port} (Ctrl+C to quit)")
-    server.serve_forever()
+    if serve_forever:
+        try:
+            server.serve_forever()
+        finally:
+            server.server_close()
+    return server
 
 
 if __name__ == "__main__":
