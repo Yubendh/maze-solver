@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maze Solver Visualization</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main>
+    <h1>Maze Solver Visualization</h1>
+    <section class="legend">
+      <h2>Legend</h2>
+      <ul>
+        <li><span class="cell wall"></span> Wall</li>
+        <li><span class="cell open"></span> Open</li>
+        <li><span class="cell start"></span> Start</li>
+        <li><span class="cell end"></span> End</li>
+        <li><span class="cell dfs"></span> DFS Path</li>
+        <li><span class="cell bfs"></span> BFS Path</li>
+      </ul>
+    </section>
+    <section>
+      <div class="tab-bar">
+        <button class="tab active" data-tab="dfs">Depth-First Search</button>
+        <button class="tab" data-tab="bfs">Breadth-First Search</button>
+      </div>
+      <div class="tab-content" id="dfs-view">
+        <h2>DFS Maze</h2>
+        <div id="maze-dfs" class="maze-grid"></div>
+        <div class="stats-panel" id="stats-dfs"></div>
+      </div>
+      <div class="tab-content hidden" id="bfs-view">
+        <h2>BFS Maze</h2>
+        <div id="maze-bfs" class="maze-grid"></div>
+        <div class="stats-panel" id="stats-bfs"></div>
+      </div>
+    </section>
+    <section>
+      <h2>Update from Python</h2>
+      <button id="runSolver">Run Solver</button>
+      <p id="runStatus">Start the Python server (serve.py) to enable live updates.</p>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
