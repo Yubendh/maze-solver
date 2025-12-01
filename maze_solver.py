@@ -49,23 +49,31 @@ def dfs():
     start = find_value(START)
     end = find_value(END)
     visited = [[False] * len(GRID[0]) for _ in GRID]
-    path = []
+    stack = [(start, iter(DIRECTIONS))]
+    visited[start[0]][start[1]] = True
+    path = [start]
 
-    def explore(r, c):
-        if not walkable(r, c) or visited[r][c]:
-            return False
-        visited[r][c] = True
-        path.append((r, c))
-        if (r, c) == end:
-            return True
-        for dr, dc in DIRECTIONS:
-            if explore(r + dr, c + dc):
-                return True
-        path.pop()
-        return False
+    if start == end:
+        return path
 
-    explore(*start)
-    return path
+    while stack:
+        (r, c), neighbors = stack[-1]
+        try:
+            dr, dc = next(neighbors)
+        except StopIteration:
+            stack.pop()
+            path.pop()
+            continue
+
+        nr, nc = r + dr, c + dc
+        if walkable(nr, nc) and not visited[nr][nc]:
+            visited[nr][nc] = True
+            path.append((nr, nc))
+            if (nr, nc) == end:
+                return path[:]
+            stack.append(((nr, nc), iter(DIRECTIONS)))
+
+    return []
 
 
 def bfs():
