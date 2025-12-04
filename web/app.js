@@ -42,14 +42,52 @@ tabs.forEach((tab) => {
   });
 });
 
+
+// Handle custom cell input visibility
+const startCellSelect = document.getElementById("startCell");
+const endCellSelect = document.getElementById("endCell");
+const startCustomInput = document.getElementById("startCustom");
+const endCustomInput = document.getElementById("endCustom");
+
+if (startCellSelect) {
+  startCellSelect.addEventListener("change", () => {
+    startCustomInput.style.display = startCellSelect.value === "custom" ? "block" : "none";
+  });
+}
+
+if (endCellSelect) {
+  endCellSelect.addEventListener("change", () => {
+    endCustomInput.style.display = endCellSelect.value === "custom" ? "block" : "none";
+  });
+}
+
 if (runButton) {
   runButton.addEventListener("click", () => {
     runButton.disabled = true;
     runStatus.textContent = "Running solver...";
-    fetch("/run-solver", { method: "POST" })
+    
+    // Get configuration values
+    const rows = document.getElementById("rows").value;
+    const cols = document.getElementById("cols").value;
+    const wallProb = document.getElementById("wallProb").value;
+    const startCell = startCellSelect.value === "custom" ? startCustomInput.value : startCellSelect.value;
+    const endCell = endCellSelect.value === "custom" ? endCustomInput.value : endCellSelect.value;
+    
+    // Build query string
+    const params = new URLSearchParams({
+      rows: rows,
+      cols: cols,
+      wall_prob: wallProb,
+      start: startCell,
+      end: endCell
+    });
+    
+    fetch(`/run-solver?${params}`, { method: "POST" })
       .then((response) => {
         if (!response.ok) {
-          throw new Error("Server couldn't run the solver");
+          return response.json().then(data => {
+            throw new Error(data.error || "Server couldn't run the solver");
+          });
         }
         return response.json();
       })
