@@ -146,14 +146,17 @@ def export_json(dfs_path, bfs_path, bfs_seen):
     return generated_at
 
 
-def _build_candidate_grid(rows, cols, wall_probability):
+def _build_candidate_grid(rows, cols, wall_probability, start_pos=(0, 0), end_pos=None):
+    if end_pos is None:
+        end_pos = (rows - 1, cols - 1)
+    
     grid = []
     for r in range(rows):
         row = []
         for c in range(cols):
-            if (r, c) == (0, 0):
+            if (r, c) == start_pos:
                 row.append(START)
-            elif (r, c) == (rows - 1, cols - 1):
+            elif (r, c) == end_pos:
                 row.append(END)
             else:
                 row.append(WALL if random.random() < wall_probability else OPEN)
@@ -166,14 +169,19 @@ def generate_random_grid(
     cols=DEFAULT_COLS,
     wall_probability=DEFAULT_WALL_PROBABILITY,
     max_attempts=MAX_GENERATION_ATTEMPTS,
+    start_pos=(0, 0),
+    end_pos=None,
 ):
     global GRID
     if rows < 2 or cols < 2:
         raise ValueError("maze must be at least 2x2 to place start and end")
+    
+    if end_pos is None:
+        end_pos = (rows - 1, cols - 1)
 
     snapshot = GRID
     for attempt in range(1, max_attempts + 1):
-        candidate = _build_candidate_grid(rows, cols, wall_probability)
+        candidate = _build_candidate_grid(rows, cols, wall_probability, start_pos, end_pos)
         GRID = candidate
         try:
             path, _ = bfs()
@@ -190,9 +198,11 @@ def solve_maze(
     rows=DEFAULT_ROWS,
     cols=DEFAULT_COLS,
     wall_probability=DEFAULT_WALL_PROBABILITY,
+    start_pos=(0, 0),
+    end_pos=None,
 ):
     global GRID
-    GRID = generate_random_grid(rows, cols, wall_probability)
+    GRID = generate_random_grid(rows, cols, wall_probability, start_pos=start_pos, end_pos=end_pos)
     dfs_path = dfs()
     bfs_path, visited = bfs()
     return dfs_path, bfs_path, visited
